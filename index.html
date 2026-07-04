@@ -19,6 +19,7 @@
     --cinza-borda:#dde6ef;
     --texto:#1b2a41;
     --sombra:0 4px 14px rgba(11,37,69,.08);
+    --nvidia:#76b900;
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
   body{background:var(--cinza-bg);color:var(--texto);min-height:100vh}
@@ -29,7 +30,7 @@
   }
   header h1{font-size:1.5rem;font-weight:600}
   header small{opacity:.85}
-  main{max-width:1400px;margin:0 auto;padding:25px;display:grid;gap:25px}
+  main{max-width:1400px;margin:0 auto;padding:25px;display:grid;gap:25px;padding-bottom:120px}
   .card{
     background:#fff;border-radius:12px;padding:22px;box-shadow:var(--sombra);
     border:1px solid var(--cinza-borda);
@@ -68,28 +69,141 @@
   thead{background:var(--azul-700);color:#fff}
   th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--cinza-borda)}
   tbody tr:hover{background:var(--azul-100)}
-  .status{
-    display:inline-block;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:600;
-  }
+  .status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
   .status.Antecipado{background:#d4edda;color:#155724}
   .status.NoPrazo{background:#fff3cd;color:#856404}
   .status.Atrasado{background:#f8d7da;color:#721c24}
-  .btn-del{
-    background:var(--vermelho);color:#fff;border:none;padding:6px 12px;
-    border-radius:6px;cursor:pointer;font-size:.8rem;transition:.2s;
-  }
+  .btn-del{background:var(--vermelho);color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.8rem}
   .btn-del:hover{background:#c0392b}
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .btn-sec{
-    background:transparent;color:var(--azul-700);border:1px solid var(--azul-700);
-    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.85rem;transition:.2s;
-  }
+  .btn-sec{background:transparent;color:var(--azul-700);border:1px solid var(--azul-700);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.85rem}
   .btn-sec:hover{background:var(--azul-700);color:#fff}
   .vazio{text-align:center;padding:30px;color:#888;font-style:italic}
+
+  /* ============ CHATBOT ============ */
+  .chat-fab{
+    position:fixed;bottom:25px;right:25px;width:62px;height:62px;border-radius:50%;
+    background:linear-gradient(135deg,var(--nvidia),#5a8f00);color:#fff;border:none;
+    cursor:pointer;box-shadow:0 6px 20px rgba(118,185,0,.4);font-size:1.8rem;
+    display:flex;align-items:center;justify-content:center;z-index:999;transition:.3s;
+  }
+  .chat-fab:hover{transform:scale(1.08);box-shadow:0 8px 25px rgba(118,185,0,.55)}
+  .chat-fab .badge{
+    position:absolute;top:-4px;right:-4px;background:var(--vermelho);color:#fff;
+    width:20px;height:20px;border-radius:50%;font-size:.7rem;display:flex;
+    align-items:center;justify-content:center;font-weight:700;
+  }
+  .chat-window{
+    position:fixed;bottom:100px;right:25px;width:400px;max-width:calc(100vw - 40px);
+    height:580px;max-height:calc(100vh - 130px);background:#fff;border-radius:16px;
+    box-shadow:0 15px 40px rgba(11,37,69,.25);display:none;flex-direction:column;
+    z-index:999;overflow:hidden;border:1px solid var(--cinza-borda);
+  }
+  .chat-window.aberto{display:flex;animation:slideUp .3s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .chat-header{
+    background:linear-gradient(135deg,var(--azul-900),var(--azul-700));color:#fff;
+    padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .chat-header .info{display:flex;align-items:center;gap:10px}
+  .chat-header .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--nvidia);
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  }
+  .chat-header .titulo{font-size:.95rem;font-weight:600}
+  .chat-header .subtitulo{font-size:.72rem;opacity:.85;display:flex;align-items:center;gap:5px}
+  .chat-header .subtitulo::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--verde);display:inline-block}
+  .chat-header .acoes-chat{display:flex;gap:6px}
+  .chat-header button{
+    background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;
+    border-radius:8px;cursor:pointer;font-size:.9rem;transition:.2s;
+  }
+  .chat-header button:hover{background:rgba(255,255,255,.3)}
+  .chat-messages{
+    flex:1;overflow-y:auto;padding:16px;background:#f8fafc;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .chat-messages::-webkit-scrollbar{width:6px}
+  .chat-messages::-webkit-scrollbar-thumb{background:var(--azul-300);border-radius:3px}
+  .msg{display:flex;gap:8px;max-width:85%;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .msg .avatar-msg{
+    width:30px;height:30px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;
+  }
+  .msg.bot .avatar-msg{background:var(--nvidia)}
+  .msg.user .avatar-msg{background:var(--azul-500)}
+  .msg .bolha{
+    padding:10px 14px;border-radius:14px;font-size:.88rem;line-height:1.45;
+    word-wrap:break-word;white-space:pre-wrap;
+  }
+  .msg.bot .bolha{background:#fff;border:1px solid var(--cinza-borda);border-top-left-radius:4px;color:var(--texto)}
+  .msg.user .bolha{background:var(--azul-700);color:#fff;border-top-right-radius:4px}
+  .msg .bolha strong{color:var(--azul-700)}
+  .msg.user .bolha strong{color:#fff}
+  .typing{display:flex;gap:4px;padding:12px 14px}
+  .typing span{width:7px;height:7px;border-radius:50%;background:var(--azul-300);animation:bounce 1.3s infinite}
+  .typing span:nth-child(2){animation-delay:.15s}
+  .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+  .chat-input-area{
+    padding:12px;border-top:1px solid var(--cinza-borda);background:#fff;
+    display:flex;gap:8px;align-items:center;
+  }
+  .chat-input-area input{
+    flex:1;padding:10px 14px;border:1px solid var(--cinza-borda);border-radius:20px;
+    font-size:.9rem;outline:none;transition:.2s;
+  }
+  .chat-input-area input:focus{border-color:var(--azul-500)}
+  .chat-input-area button{
+    width:40px;height:40px;border-radius:50%;background:var(--nvidia);color:#fff;
+    border:none;cursor:pointer;font-size:1.1rem;transition:.2s;flex-shrink:0;
+  }
+  .chat-input-area button:hover{background:#5a8f00}
+  .chat-input-area button:disabled{background:#ccc;cursor:not-allowed}
+  .sugestoes{
+    display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px;background:#f8fafc;
+  }
+  .sugestoes button{
+    background:#fff;border:1px solid var(--cinza-borda);padding:5px 10px;
+    border-radius:14px;font-size:.72rem;cursor:pointer;color:var(--azul-700);transition:.2s;
+  }
+  .sugestoes button:hover{background:var(--azul-100);border-color:var(--azul-500)}
+
+  /* Modal Config */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(11,37,69,.6);display:none;
+    align-items:center;justify-content:center;z-index:1000;padding:20px;
+  }
+  .modal-overlay.aberto{display:flex}
+  .modal{
+    background:#fff;border-radius:14px;padding:24px;max-width:480px;width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,.3);
+  }
+  .modal h3{color:var(--azul-700);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .modal p{font-size:.85rem;color:#666;margin-bottom:16px;line-height:1.5}
+  .modal label{display:block;font-size:.8rem;color:var(--azul-700);margin:10px 0 5px;font-weight:600}
+  .modal input,.modal select{
+    width:100%;padding:10px 12px;border:1px solid var(--cinza-borda);
+    border-radius:8px;font-size:.9rem;
+  }
+  .modal .botoes{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+  .modal .btn-primary{background:var(--nvidia);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer}
+  .modal .btn-primary:hover{background:#5a8f00}
+  .modal .btn-cancel{background:transparent;color:#666;border:1px solid var(--cinza-borda);padding:10px 18px;border-radius:8px;cursor:pointer}
+  .modal .dica{
+    background:#fff9e6;border-left:3px solid var(--amarelo);padding:10px 12px;
+    border-radius:6px;font-size:.78rem;margin-top:12px;color:#665500;
+  }
+  .modal .dica a{color:var(--azul-700);font-weight:600}
+
   @media(max-width:600px){
     header h1{font-size:1.2rem}
     .totais .box strong{font-size:1.3rem}
     th,td{padding:8px 6px;font-size:.8rem}
+    .chat-window{right:10px;bottom:90px;width:calc(100vw - 20px);height:calc(100vh - 110px)}
+    .chat-fab{bottom:15px;right:15px}
   }
 </style>
 </head>
@@ -98,7 +212,7 @@
 <header>
   <div>
     <h1>📊 Sistema Comercial</h1>
-    <small>Gerenciamento de Vendas & Logística</small>
+    <small>Gerenciamento de Vendas & Logística • com IA NVIDIA</small>
   </div>
   <div style="text-align:right">
     <small>Atualizado em: <span id="dataAtual"></span></small>
@@ -106,7 +220,6 @@
 </header>
 
 <main>
-  <!-- TOTAIS -->
   <section class="card">
     <h2>📈 Resumo Geral</h2>
     <div class="totais">
@@ -117,66 +230,30 @@
     </div>
   </section>
 
-  <!-- GRÁFICOS -->
   <section class="grid-2">
-    <div class="card">
-      <h2>💰 Valor de Vendas por Cidade</h2>
-      <div class="chart-wrap"><canvas id="chartCidade"></canvas></div>
-    </div>
-    <div class="card">
-      <h2>📦 Valor de Vendas por Produto</h2>
-      <div class="chart-wrap"><canvas id="chartProduto"></canvas></div>
-    </div>
+    <div class="card"><h2>💰 Valor de Vendas por Cidade</h2><div class="chart-wrap"><canvas id="chartCidade"></canvas></div></div>
+    <div class="card"><h2>📦 Valor de Vendas por Produto</h2><div class="chart-wrap"><canvas id="chartProduto"></canvas></div></div>
+  </section>
+  <section class="grid-2">
+    <div class="card"><h2>🎁 Bônus por Status de Entrega</h2><div class="chart-wrap"><canvas id="chartBonus"></canvas></div></div>
+    <div class="card"><h2>👥 Desempenho por Vendedor</h2><div class="chart-wrap"><canvas id="chartVendedor"></canvas></div></div>
   </section>
 
-  <section class="grid-2">
-    <div class="card">
-      <h2>🎁 Bônus por Status de Entrega</h2>
-      <div class="chart-wrap"><canvas id="chartBonus"></canvas></div>
-    </div>
-    <div class="card">
-      <h2>👥 Desempenho por Vendedor</h2>
-      <div class="chart-wrap"><canvas id="chartVendedor"></canvas></div>
-    </div>
-  </section>
-
-  <!-- FORMULÁRIO -->
   <section class="card">
     <h2>➕ Novo Lançamento</h2>
     <form id="formVenda">
-      <div>
-        <label>Produto</label>
-        <select id="produto" required>
-          <option value="">Selecione...</option>
-        </select>
-      </div>
-      <div>
-        <label>Vendedor</label>
-        <select id="vendedor" required>
-          <option value="">Selecione...</option>
-        </select>
-      </div>
-      <div>
-        <label>Cidade</label>
-        <select id="cidade" required>
-          <option value="">Selecione...</option>
-        </select>
-      </div>
-      <div>
-        <label>Valor da Venda (R$)</label>
-        <input type="number" id="valor" step="0.01" min="0.01" required placeholder="0,00"/>
-      </div>
-      <div>
-        <label>Status de Entrega</label>
+      <div><label>Produto</label><select id="produto" required><option value="">Selecione...</option></select></div>
+      <div><label>Vendedor</label><select id="vendedor" required><option value="">Selecione...</option></select></div>
+      <div><label>Cidade</label><select id="cidade" required><option value="">Selecione...</option></select></div>
+      <div><label>Valor da Venda (R$)</label><input type="number" id="valor" step="0.01" min="0.01" required placeholder="0,00"/></div>
+      <div><label>Status de Entrega</label>
         <select id="status" required>
           <option value="Antecipado">Antecipado</option>
           <option value="No Prazo">No Prazo</option>
           <option value="Atrasado">Atrasado</option>
         </select>
       </div>
-      <div>
-        <button type="submit">💾 Salvar Venda</button>
-      </div>
+      <div><button type="submit">💾 Salvar Venda</button></div>
     </form>
     <div class="acoes">
       <button class="btn-sec" onclick="carregarDadosExemplo()">🔄 Carregar dados de exemplo</button>
@@ -184,45 +261,90 @@
     </div>
   </section>
 
-  <!-- TABELA -->
   <section class="card">
     <h2>📋 Registros de Vendas</h2>
     <div class="tabela-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Produto</th>
-            <th>Vendedor</th>
-            <th>Cidade</th>
-            <th>Valor</th>
-            <th>Bônus</th>
-            <th>Status</th>
-            <th>Ação</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Data</th><th>Produto</th><th>Vendedor</th><th>Cidade</th><th>Valor</th><th>Bônus</th><th>Status</th><th>Ação</th></tr></thead>
         <tbody id="tabelaBody"></tbody>
       </table>
     </div>
   </section>
 </main>
 
+<!-- ============ CHATBOT ============ -->
+<button class="chat-fab" id="chatFab" title="Assistente IA">
+  💬
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="info">
+      <div class="avatar">🤖</div>
+      <div>
+        <div class="titulo">Assistente Comercial IA</div>
+        <div class="subtitulo">Powered by NVIDIA NIM</div>
+      </div>
+    </div>
+    <div class="acoes-chat">
+      <button onclick="abrirConfig()" title="Configurar API Key">⚙️</button>
+      <button onclick="limparChat()" title="Limpar conversa">🗑️</button>
+      <button onclick="fecharChat()" title="Fechar">✕</button>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="sugestoes" id="sugestoes">
+    <button onclick="enviarSugestao(this)">📊 Qual cidade vendeu mais?</button>
+    <button onclick="enviarSugestao(this)">🏆 Top 3 vendedores</button>
+    <button onclick="enviarSugestao(this)">💰 Total de bônus</button>
+    <button onclick="enviarSugestao(this)">📦 Produto mais vendido</button>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" id="chatInput" placeholder="Pergunte sobre vendas, vendedores, cidades..." autocomplete="off"/>
+    <button id="chatSend" onclick="enviarMensagem()">➤</button>
+  </div>
+</div>
+
+<!-- Modal Config -->
+<div class="modal-overlay" id="modalConfig">
+  <div class="modal">
+    <h3>⚙️ Configurar NVIDIA NIM</h3>
+    <p>Insira sua API Key da NVIDIA para ativar o assistente de IA. A chave é armazenada apenas no seu navegador (localStorage).</p>
+    <label>API Key NVIDIA</label>
+    <input type="password" id="inputApiKey" placeholder="nvapi-xxxxxxxxxxxxxxxxxxxxxxxx"/>
+    <label>Modelo</label>
+    <select id="inputModelo">
+      <option value="meta/llama-3.1-8b-instruct">meta/llama-3.1-8b-instruct (rápido)</option>
+      <option value="meta/llama-3.1-70b-instruct" selected>meta/llama-3.1-70b-instruct (recomendado)</option>
+      <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+      <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct</option>
+      <option value="deepseek-ai/deepseek-r1-distill-llama-70b">deepseek-r1-distill-llama-70b</option>
+    </select>
+    <div class="dica">
+      💡 Obtenha sua chave gratuita em: <a href="https://build.nvidia.com/" target="_blank">build.nvidia.com</a>
+    </div>
+    <div class="botoes">
+      <button class="btn-cancel" onclick="fecharConfig()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarConfig()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============ CONFIGURAÇÃO ============ */
 const PRODUTOS = ['Impressora','Mouse','Mesa','Headset','Monitor','Teclado','Cadeira','SSD','Notebook','Webcam'];
 const VENDEDORES = ['Ana','Bruno','Carlos','Daniela','Eduardo','Fernanda','Gustavo'];
 const CIDADES = ['Curitiba','Rio de Janeiro','Campinas','São Paulo','Salvador','Belo Horizonte','Suzano','Goiânia','Recife','Manaus'];
-const TAXA_BONUS = 0.30; // 30% sobre vendas Antecipadas
+const TAXA_BONUS = 0.30;
 const STORAGE_KEY = 'vendas_comerciais_v1';
+const NV_KEY_STORAGE = 'nvidia_api_key_v1';
+const NV_MODEL_STORAGE = 'nvidia_model_v1';
+const NV_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
-/* ============ UTILITÁRIOS ============ */
 const fmtBRL = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const getVendas = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 const setVendas = arr => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-
-function calcularBonus(valor, status){
-  return status === 'Antecipado' ? valor * TAXA_BONUS : 0;
-}
+const calcularBonus = (valor, status) => status === 'Antecipado' ? valor * TAXA_BONUS : 0;
 
 /* ============ PREENCHE SELECTS ============ */
 function preencherSelects(){
@@ -258,7 +380,6 @@ function excluir(id){
   setVendas(getVendas().filter(v => v.id !== id));
   renderizar();
 }
-
 function limparTudo(){
   if(!confirm('Isso apagará TODOS os registros. Continuar?')) return;
   localStorage.removeItem(STORAGE_KEY);
@@ -268,11 +389,8 @@ function limparTudo(){
 /* ============ DADOS DE EXEMPLO ============ */
 function carregarDadosExemplo(){
   if(getVendas().length && !confirm('Já existem registros. Deseja adicionar dados de exemplo junto?')) return;
-  // Gera vendas que aproximam os totais: ~R$ 488.781,44 em vendas e ~R$ 146.634,43 em bônus
-  // Bônus = 30% das vendas antecipadas => vendas antecipadas ≈ 488.781,44
   const vendas = getVendas();
   const base = [
-    // Curitiba (líder) - muitas vendas antecipadas
     {produto:'Notebook',vendedor:'Ana',cidade:'Curitiba',valor:18500,status:'Antecipado'},
     {produto:'Monitor',vendedor:'Bruno',cidade:'Curitiba',valor:14200,status:'Antecipado'},
     {produto:'Impressora',vendedor:'Carlos',cidade:'Curitiba',valor:12800,status:'Antecipado'},
@@ -282,46 +400,36 @@ function carregarDadosExemplo(){
     {produto:'Mesa',vendedor:'Gustavo',cidade:'Curitiba',valor:8900,status:'Antecipado'},
     {produto:'Teclado',vendedor:'Ana',cidade:'Curitiba',valor:3200,status:'No Prazo'},
     {produto:'Webcam',vendedor:'Bruno',cidade:'Curitiba',valor:2100,status:'Atrasado'},
-    // Rio de Janeiro
     {produto:'Notebook',vendedor:'Carlos',cidade:'Rio de Janeiro',valor:16700,status:'Antecipado'},
     {produto:'Impressora',vendedor:'Daniela',cidade:'Rio de Janeiro',valor:11300,status:'Antecipado'},
     {produto:'Monitor',vendedor:'Eduardo',cidade:'Rio de Janeiro',valor:9800,status:'Antecipado'},
     {produto:'Mouse',vendedor:'Fernanda',cidade:'Rio de Janeiro',valor:4500,status:'Antecipado'},
     {produto:'Cadeira',vendedor:'Gustavo',cidade:'Rio de Janeiro',valor:7200,status:'No Prazo'},
     {produto:'SSD',vendedor:'Ana',cidade:'Rio de Janeiro',valor:5600,status:'Atrasado'},
-    // Campinas
     {produto:'Notebook',vendedor:'Bruno',cidade:'Campinas',valor:15400,status:'Antecipado'},
     {produto:'Mesa',vendedor:'Carlos',cidade:'Campinas',valor:8700,status:'Antecipado'},
     {produto:'Headset',vendedor:'Daniela',cidade:'Campinas',valor:6300,status:'Antecipado'},
     {produto:'Teclado',vendedor:'Eduardo',cidade:'Campinas',valor:3900,status:'Antecipado'},
     {produto:'Webcam',vendedor:'Fernanda',cidade:'Campinas',valor:2800,status:'No Prazo'},
-    // São Paulo
     {produto:'Notebook',vendedor:'Gustavo',cidade:'São Paulo',valor:19200,status:'Antecipado'},
     {produto:'Monitor',vendedor:'Ana',cidade:'São Paulo',valor:12500,status:'Antecipado'},
     {produto:'Impressora',vendedor:'Bruno',cidade:'São Paulo',valor:8400,status:'Antecipado'},
     {produto:'Cadeira',vendedor:'Carlos',cidade:'São Paulo',valor:6900,status:'No Prazo'},
     {produto:'SSD',vendedor:'Daniela',cidade:'São Paulo',valor:4200,status:'Atrasado'},
-    // Salvador
     {produto:'Notebook',vendedor:'Eduardo',cidade:'Salvador',valor:13800,status:'Antecipado'},
     {produto:'Headset',vendedor:'Fernanda',cidade:'Salvador',valor:5100,status:'Antecipado'},
     {produto:'Mouse',vendedor:'Gustavo',cidade:'Salvador',valor:3400,status:'No Prazo'},
-    // Belo Horizonte
     {produto:'Impressora',vendedor:'Ana',cidade:'Belo Horizonte',valor:10200,status:'Antecipado'},
     {produto:'Monitor',vendedor:'Bruno',cidade:'Belo Horizonte',valor:8900,status:'Antecipado'},
     {produto:'Mesa',vendedor:'Carlos',cidade:'Belo Horizonte',valor:6700,status:'Atrasado'},
-    // Suzano
     {produto:'Notebook',vendedor:'Daniela',cidade:'Suzano',valor:11500,status:'Antecipado'},
     {produto:'Teclado',vendedor:'Eduardo',cidade:'Suzano',valor:2900,status:'No Prazo'},
-    // Goiânia
     {produto:'Cadeira',vendedor:'Fernanda',cidade:'Goiânia',valor:7400,status:'Antecipado'},
     {produto:'SSD',vendedor:'Gustavo',cidade:'Goiânia',valor:4800,status:'Antecipado'},
-    // Recife
     {produto:'Notebook',vendedor:'Ana',cidade:'Recife',valor:14600,status:'Antecipado'},
     {produto:'Webcam',vendedor:'Bruno',cidade:'Recife',valor:2300,status:'Atrasado'},
-    // Manaus
     {produto:'Monitor',vendedor:'Carlos',cidade:'Manaus',valor:9100,status:'Antecipado'},
     {produto:'Headset',vendedor:'Daniela',cidade:'Manaus',valor:3700,status:'No Prazo'},
-    // Alguns extras para arredondar
     {produto:'Impressora',vendedor:'Eduardo',cidade:'Curitiba',valor:15600,status:'Antecipado'},
     {produto:'Notebook',vendedor:'Fernanda',cidade:'Rio de Janeiro',valor:17800,status:'Antecipado'},
     {produto:'Mesa',vendedor:'Gustavo',cidade:'Campinas',valor:9400,status:'Antecipado'},
@@ -353,7 +461,6 @@ function carregarDadosExemplo(){
     {produto:'Notebook',vendedor:'Eduardo',cidade:'Recife',valor:14100,status:'Antecipado'},
     {produto:'Monitor',vendedor:'Fernanda',cidade:'Manaus',valor:8800,status:'Antecipado'},
   ];
-
   base.forEach(b => {
     vendas.push({
       id: Date.now() + Math.random().toString(36).slice(2,7),
@@ -370,8 +477,6 @@ let chartCidade, chartProduto, chartBonus, chartVendedor;
 
 function renderizar(){
   const vendas = getVendas();
-
-  // Totais
   const totVendas = vendas.reduce((s,v)=>s+v.valor,0);
   const totBonus = vendas.reduce((s,v)=>s+calcularBonus(v.valor,v.status),0);
   document.getElementById('totVendas').textContent = fmtBRL(totVendas);
@@ -379,111 +484,50 @@ function renderizar(){
   document.getElementById('totReg').textContent = vendas.length;
   document.getElementById('ticketMedio').textContent = fmtBRL(vendas.length?totVendas/vendas.length:0);
 
-  // Agrupamentos
-  const porCidade = {};
-  const porProduto = {};
-  const porVendedor = {};
+  const porCidade={}, porProduto={}, porVendedor={};
   const bonusPorStatus = {'Antecipado':0,'No Prazo':0,'Atrasado':0};
-
   vendas.forEach(v=>{
-    porCidade[v.cidade] = (porCidade[v.cidade]||0) + v.valor;
-    porProduto[v.produto] = (porProduto[v.produto]||0) + v.valor;
-    porVendedor[v.vendedor] = (porVendedor[v.vendedor]||0) + v.valor;
-    bonusPorStatus[v.status] = (bonusPorStatus[v.status]||0) + calcularBonus(v.valor,v.status);
+    porCidade[v.cidade]=(porCidade[v.cidade]||0)+v.valor;
+    porProduto[v.produto]=(porProduto[v.produto]||0)+v.valor;
+    porVendedor[v.vendedor]=(porVendedor[v.vendedor]||0)+v.valor;
+    bonusPorStatus[v.status]=(bonusPorStatus[v.status]||0)+calcularBonus(v.valor,v.status);
   });
-
   renderGraficos(porCidade, porProduto, bonusPorStatus, porVendedor);
   renderTabela(vendas);
 }
 
 function renderGraficos(porCidade, porProduto, bonusPorStatus, porVendedor){
-  const cores = ['#0b2545','#134074','#1e6091','#4a90c2','#6ba3d0','#8fb8dc','#b3cde7','#d6e8f7','#27ae60','#e67e22'];
-
-  // Cidade
+  const cores=['#0b2545','#134074','#1e6091','#4a90c2','#6ba3d0','#8fb8dc','#b3cde7','#d6e8f7','#27ae60','#e67e22'];
   if(chartCidade) chartCidade.destroy();
   chartCidade = new Chart(document.getElementById('chartCidade'),{
     type:'bar',
-    data:{
-      labels:Object.keys(porCidade),
-      datasets:[{
-        label:'Valor (R$)',
-        data:Object.values(porCidade),
-        backgroundColor:cores,
-        borderRadius:6
-      }]
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
-      scales:{y:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}
-    }
+    data:{labels:Object.keys(porCidade),datasets:[{label:'Valor (R$)',data:Object.values(porCidade),backgroundColor:cores,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}}
   });
-
-  // Produto
   if(chartProduto) chartProduto.destroy();
   chartProduto = new Chart(document.getElementById('chartProduto'),{
     type:'doughnut',
-    data:{
-      labels:Object.keys(porProduto),
-      datasets:[{
-        data:Object.values(porProduto),
-        backgroundColor:cores,
-        borderWidth:2,borderColor:'#fff'
-      }]
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}}
-    }
+    data:{labels:Object.keys(porProduto),datasets:[{data:Object.values(porProduto),backgroundColor:cores,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}}}
   });
-
-  // Bônus por Status
   if(chartBonus) chartBonus.destroy();
   chartBonus = new Chart(document.getElementById('chartBonus'),{
     type:'pie',
-    data:{
-      labels:Object.keys(bonusPorStatus),
-      datasets:[{
-        data:Object.values(bonusPorStatus),
-        backgroundColor:['#2ecc71','#f1c40f','#e74c3c'],
-        borderWidth:2,borderColor:'#fff'
-      }]
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{
-        legend:{position:'bottom'},
-        tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmtBRL(ctx.raw)}}
-      }
-    }
+    data:{labels:Object.keys(bonusPorStatus),datasets:[{data:Object.values(bonusPorStatus),backgroundColor:['#2ecc71','#f1c40f','#e74c3c'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmtBRL(ctx.raw)}}}}
   });
-
-  // Vendedor
   if(chartVendedor) chartVendedor.destroy();
   chartVendedor = new Chart(document.getElementById('chartVendedor'),{
     type:'bar',
-    data:{
-      labels:Object.keys(porVendedor),
-      datasets:[{
-        label:'Vendas (R$)',
-        data:Object.values(porVendedor),
-        backgroundColor:'#1e6091',
-        borderRadius:6
-      }]
-    },
-    options:{
-      indexAxis:'y',
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
-      scales:{x:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}
-    }
+    data:{labels:Object.keys(porVendedor),datasets:[{label:'Vendas (R$)',data:Object.values(porVendedor),backgroundColor:'#1e6091',borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}}
   });
 }
 
 function renderTabela(vendas){
   const tbody = document.getElementById('tabelaBody');
   if(!vendas.length){
-    tbody.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum registro cadastrado. Cadastre uma venda ou carregue os dados de exemplo.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum registro cadastrado.</td></tr>';
     return;
   }
   const ordenadas = [...vendas].sort((a,b)=>new Date(b.data)-new Date(a.data));
@@ -501,15 +545,206 @@ function renderTabela(vendas){
   `).join('');
 }
 
+/* ============================================================
+   CHATBOT NVIDIA NIM
+   ============================================================ */
+let historicoChat = [];
+
+function abrirChat(){
+  document.getElementById('chatWindow').classList.add('aberto');
+  if(!historicoChat.length){
+    adicionarMensagem('bot', 'Olá! 👋 Sou seu assistente comercial com IA. Posso analisar os dados do dashboard em tempo real.\n\nPergunte sobre vendas, vendedores, cidades, produtos ou bônus. Clique no ⚙️ para configurar sua API Key da NVIDIA.');
+  }
+  setTimeout(()=>document.getElementById('chatInput').focus(),100);
+}
+function fecharChat(){document.getElementById('chatWindow').classList.remove('aberto')}
+document.getElementById('chatFab').addEventListener('click',()=>{
+  const w = document.getElementById('chatWindow');
+  w.classList.contains('aberto') ? fecharChat() : abrirChat();
+});
+
+function abrirConfig(){
+  document.getElementById('inputApiKey').value = localStorage.getItem(NV_KEY_STORAGE) || '';
+  document.getElementById('inputModelo').value = localStorage.getItem(NV_MODEL_STORAGE) || 'meta/llama-3.1-70b-instruct';
+  document.getElementById('modalConfig').classList.add('aberto');
+}
+function fecharConfig(){document.getElementById('modalConfig').classList.remove('aberto')}
+function salvarConfig(){
+  const key = document.getElementById('inputApiKey').value.trim();
+  const modelo = document.getElementById('inputModelo').value;
+  if(!key){alert('Informe a API Key da NVIDIA.');return}
+  localStorage.setItem(NV_KEY_STORAGE, key);
+  localStorage.setItem(NV_MODEL_STORAGE, modelo);
+  fecharConfig();
+  adicionarMensagem('bot', `✅ Configuração salva!\nModelo: **${modelo}**\n\nAgora pode me fazer perguntas sobre os dados.`);
+}
+
+function limparChat(){
+  historicoChat = [];
+  document.getElementById('chatMessages').innerHTML = '';
+  adicionarMensagem('bot','Conversa limpa. Como posso ajudar?');
+}
+
+function adicionarMensagem(tipo, texto){
+  const cont = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + tipo;
+  // Escape básico + markdown simples (**texto** -> <strong>)
+  const textoHtml = escapeHtml(texto).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  div.innerHTML = `
+    <div class="avatar-msg">${tipo==='bot'?'🤖':'👤'}</div>
+    <div class="bolha">${textoHtml}</div>
+  `;
+  cont.appendChild(div);
+  cont.scrollTop = cont.scrollHeight;
+  return div;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function mostrarTyping(){
+  const cont = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typingIndicator';
+  div.innerHTML = `<div class="avatar-msg">🤖</div><div class="bolha"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  cont.appendChild(div);
+  cont.scrollTop = cont.scrollHeight;
+}
+function removerTyping(){const t=document.getElementById('typingIndicator');if(t)t.remove()}
+
+/* Monta contexto inteligente dos dados atuais */
+function montarContexto(){
+  const vendas = getVendas();
+  if(!vendas.length) return 'Não há vendas cadastradas no momento.';
+
+  const totVendas = vendas.reduce((s,v)=>s+v.valor,0);
+  const totBonus = vendas.reduce((s,v)=>s+calcularBonus(v.valor,v.status),0);
+  const porCidade={}, porProduto={}, porVendedor={}, porStatus={};
+  const bonusPorStatus = {};
+  vendas.forEach(v=>{
+    porCidade[v.cidade]=(porCidade[v.cidade]||0)+v.valor;
+    porProduto[v.produto]=(porProduto[v.produto]||0)+v.valor;
+    porVendedor[v.vendedor]=(porVendedor[v.vendedor]||0)+v.valor;
+    porStatus[v.status]=(porStatus[v.status]||0)+1;
+    bonusPorStatus[v.status]=(bonusPorStatus[v.status]||0)+calcularBonus(v.valor,v.status);
+  });
+
+  const top = (obj,n=3) => Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>`  • ${k}: ${fmtBRL(v)}`).join('\n');
+
+  return `CONTEXTO ATUAL DO DASHBOARD (dados em tempo real):
+- Total de vendas: ${fmtBRL(totVendas)}
+- Total de bônus pago: ${fmtBRL(totBonus)}
+- Total de registros: ${vendas.length}
+- Ticket médio: ${fmtBRL(totVendas/vendas.length)}
+
+Vendas por cidade (top 5):
+${top(porCidade,5)}
+
+Vendas por produto (top 5):
+${top(porProduto,5)}
+
+Vendas por vendedor (ranking completo):
+${top(porVendedor,7)}
+
+Quantidade de entregas por status:
+${Object.entries(porStatus).map(([k,v])=>`  • ${k}: ${v} entregas`).join('\n')}
+
+Bônus por status de entrega:
+${Object.entries(bonusPorStatus).map(([k,v])=>`  • ${k}: ${fmtBRL(v)}`).join('\n')}
+
+Regra de negócio: bônus de 30% sobre o valor da venda é pago apenas para entregas com status "Antecipado".`;
+}
+
+async function enviarMensagem(){
+  const input = document.getElementById('chatInput');
+  const texto = input.value.trim();
+  if(!texto) return;
+
+  const key = localStorage.getItem(NV_KEY_STORAGE);
+  if(!key){
+    adicionarMensagem('user', texto);
+    input.value='';
+    adicionarMensagem('bot','⚠️ API Key não configurada!\n\nClique no botão **⚙️** no topo do chat para inserir sua chave da NVIDIA. Você pode obter uma gratuitamente em build.nvidia.com');
+    abrirConfig();
+    return;
+  }
+
+  adicionarMensagem('user', texto);
+  input.value='';
+  document.getElementById('chatSend').disabled = true;
+  mostrarTyping();
+
+  historicoChat.push({role:'user', content:texto});
+
+  const systemPrompt = `Você é um assistente comercial especializado em análise de vendas. Responda em português do Brasil, de forma clara, objetiva e profissional. Use os dados fornecidos no contexto para responder com precisão. Formate valores monetários em R$. Quando apropriado, use **negrito** para destacar números e nomes importantes. Se a pergunta não tiver relação com vendas/dados, responda brevemente e redirecione para o escopo comercial. Data atual: ${new Date().toLocaleDateString('pt-BR')}.
+
+${montarContexto()}`;
+
+  const mensagens = [
+    {role:'system', content: systemPrompt},
+    ...historicoChat.slice(-10) // mantém histórico recente
+  ];
+
+  try{
+    const resp = await fetch(NV_ENDPOINT, {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':`Bearer ${key}`
+      },
+      body: JSON.stringify({
+        model: localStorage.getItem(NV_MODEL_STORAGE) || 'meta/llama-3.1-70b-instruct',
+        messages: mensagens,
+        temperature: 0.6,
+        top_p: 0.9,
+        max_tokens: 600,
+        stream: false
+      })
+    });
+
+    removerTyping();
+
+    if(!resp.ok){
+      const err = await resp.text();
+      let msgErro = '❌ Erro na API NVIDIA';
+      if(resp.status === 401) msgErro = '❌ API Key inválida. Verifique em ⚙️ Configurações.';
+      else if(resp.status === 429) msgErro = '❌ Limite de requisições excedido. Aguarde um momento.';
+      else if(resp.status === 402) msgErro = '❌ Créditos insuficientes na conta NVIDIA.';
+      else msgErro += ` (${resp.status}): ${err.slice(0,200)}`;
+      adicionarMensagem('bot', msgErro);
+      historicoChat.pop();
+    } else {
+      const data = await resp.json();
+      const resposta = data.choices?.[0]?.message?.content || 'Não consegui gerar uma resposta.';
+      adicionarMensagem('bot', resposta);
+      historicoChat.push({role:'assistant', content:resposta});
+    }
+  } catch(e){
+    removerTyping();
+    adicionarMensagem('bot', '❌ Erro de conexão: ' + e.message + '\n\nVerifique sua conexão com a internet.');
+    historicoChat.pop();
+  } finally {
+    document.getElementById('chatSend').disabled = false;
+    document.getElementById('chatInput').focus();
+  }
+}
+
+function enviarSugestao(btn){
+  const texto = btn.textContent.replace(/^[^\w]+\s/,'').trim();
+  document.getElementById('chatInput').value = texto;
+  enviarMensagem();
+}
+
+// Enter envia
+document.getElementById('chatInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){e.preventDefault();enviarMensagem()}
+});
+
 /* ============ INICIALIZAÇÃO ============ */
 document.getElementById('dataAtual').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
 preencherSelects();
 renderizar();
-
-// Se não houver dados, carrega exemplo automaticamente
-if(!getVendas().length){
-  carregarDadosExemplo();
-}
+if(!getVendas().length) carregarDadosExemplo();
 </script>
 </body>
 </html>

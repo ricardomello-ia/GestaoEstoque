@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sistema Comercial - Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root{
+    --azul-900:#0b2545;
+    --azul-700:#134074;
+    --azul-500:#1e6091;
+    --azul-300:#4a90c2;
+    --azul-100:#d6e8f7;
+    --verde:#2ecc71;
+    --vermelho:#e74c3c;
+    --amarelo:#f1c40f;
+    --cinza-bg:#f4f7fb;
+    --cinza-borda:#dde6ef;
+    --texto:#1b2a41;
+    --sombra:0 4px 14px rgba(11,37,69,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{background:var(--cinza-bg);color:var(--texto);min-height:100vh}
+  header{
+    background:linear-gradient(135deg,var(--azul-900),var(--azul-500));
+    color:#fff;padding:20px 30px;box-shadow:var(--sombra);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  }
+  header h1{font-size:1.5rem;font-weight:600}
+  header small{opacity:.85}
+  main{max-width:1400px;margin:0 auto;padding:25px;display:grid;gap:25px}
+  .card{
+    background:#fff;border-radius:12px;padding:22px;box-shadow:var(--sombra);
+    border:1px solid var(--cinza-borda);
+  }
+  .card h2{
+    color:var(--azul-700);font-size:1.1rem;margin-bottom:16px;
+    padding-bottom:10px;border-bottom:2px solid var(--azul-100);
+    display:flex;align-items:center;gap:8px;
+  }
+  .totais{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .totais .box{
+    background:linear-gradient(135deg,var(--azul-500),var(--azul-700));
+    color:#fff;padding:20px;border-radius:10px;position:relative;overflow:hidden;
+  }
+  .totais .box.verde{background:linear-gradient(135deg,#27ae60,#16a085)}
+  .totais .box.amarelo{background:linear-gradient(135deg,#e67e22,#d35400)}
+  .totais .box.roxo{background:linear-gradient(135deg,#6c5ce7,#341f97)}
+  .totais .box small{display:block;opacity:.85;font-size:.8rem;margin-bottom:6px}
+  .totais .box strong{font-size:1.6rem;font-weight:700}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}
+  .chart-wrap{position:relative;height:320px}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+  form label{display:block;font-size:.8rem;color:var(--azul-700);margin-bottom:5px;font-weight:600}
+  form input,form select{
+    width:100%;padding:10px 12px;border:1px solid var(--cinza-borda);
+    border-radius:8px;font-size:.95rem;background:#fff;transition:.2s;
+  }
+  form input:focus,form select:focus{outline:none;border-color:var(--azul-500);box-shadow:0 0 0 3px rgba(30,96,145,.15)}
+  form button{
+    background:var(--azul-700);color:#fff;border:none;padding:11px 20px;
+    border-radius:8px;font-weight:600;cursor:pointer;transition:.2s;font-size:.95rem;
+  }
+  form button:hover{background:var(--azul-900);transform:translateY(-1px)}
+  .tabela-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  thead{background:var(--azul-700);color:#fff}
+  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--cinza-borda)}
+  tbody tr:hover{background:var(--azul-100)}
+  .status{
+    display:inline-block;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:600;
+  }
+  .status.Antecipado{background:#d4edda;color:#155724}
+  .status.NoPrazo{background:#fff3cd;color:#856404}
+  .status.Atrasado{background:#f8d7da;color:#721c24}
+  .btn-del{
+    background:var(--vermelho);color:#fff;border:none;padding:6px 12px;
+    border-radius:6px;cursor:pointer;font-size:.8rem;transition:.2s;
+  }
+  .btn-del:hover{background:#c0392b}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .btn-sec{
+    background:transparent;color:var(--azul-700);border:1px solid var(--azul-700);
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.85rem;transition:.2s;
+  }
+  .btn-sec:hover{background:var(--azul-700);color:#fff}
+  .vazio{text-align:center;padding:30px;color:#888;font-style:italic}
+  @media(max-width:600px){
+    header h1{font-size:1.2rem}
+    .totais .box strong{font-size:1.3rem}
+    th,td{padding:8px 6px;font-size:.8rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📊 Sistema Comercial</h1>
+    <small>Gerenciamento de Vendas & Logística</small>
+  </div>
+  <div style="text-align:right">
+    <small>Atualizado em: <span id="dataAtual"></span></small>
+  </div>
+</header>
+
+<main>
+  <!-- TOTAIS -->
+  <section class="card">
+    <h2>📈 Resumo Geral</h2>
+    <div class="totais">
+      <div class="box"><small>Total de Vendas</small><strong id="totVendas">R$ 0,00</strong></div>
+      <div class="box verde"><small>Total de Bônus</small><strong id="totBonus">R$ 0,00</strong></div>
+      <div class="box amarelo"><small>Registros</small><strong id="totReg">0</strong></div>
+      <div class="box roxo"><small>Ticket Médio</small><strong id="ticketMedio">R$ 0,00</strong></div>
+    </div>
+  </section>
+
+  <!-- GRÁFICOS -->
+  <section class="grid-2">
+    <div class="card">
+      <h2>💰 Valor de Vendas por Cidade</h2>
+      <div class="chart-wrap"><canvas id="chartCidade"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>📦 Valor de Vendas por Produto</h2>
+      <div class="chart-wrap"><canvas id="chartProduto"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>🎁 Bônus por Status de Entrega</h2>
+      <div class="chart-wrap"><canvas id="chartBonus"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>👥 Desempenho por Vendedor</h2>
+      <div class="chart-wrap"><canvas id="chartVendedor"></canvas></div>
+    </div>
+  </section>
+
+  <!-- FORMULÁRIO -->
+  <section class="card">
+    <h2>➕ Novo Lançamento</h2>
+    <form id="formVenda">
+      <div>
+        <label>Produto</label>
+        <select id="produto" required>
+          <option value="">Selecione...</option>
+        </select>
+      </div>
+      <div>
+        <label>Vendedor</label>
+        <select id="vendedor" required>
+          <option value="">Selecione...</option>
+        </select>
+      </div>
+      <div>
+        <label>Cidade</label>
+        <select id="cidade" required>
+          <option value="">Selecione...</option>
+        </select>
+      </div>
+      <div>
+        <label>Valor da Venda (R$)</label>
+        <input type="number" id="valor" step="0.01" min="0.01" required placeholder="0,00"/>
+      </div>
+      <div>
+        <label>Status de Entrega</label>
+        <select id="status" required>
+          <option value="Antecipado">Antecipado</option>
+          <option value="No Prazo">No Prazo</option>
+          <option value="Atrasado">Atrasado</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit">💾 Salvar Venda</button>
+      </div>
+    </form>
+    <div class="acoes">
+      <button class="btn-sec" onclick="carregarDadosExemplo()">🔄 Carregar dados de exemplo</button>
+      <button class="btn-sec" onclick="limparTudo()">🗑️ Limpar todos os registros</button>
+    </div>
+  </section>
+
+  <!-- TABELA -->
+  <section class="card">
+    <h2>📋 Registros de Vendas</h2>
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Produto</th>
+            <th>Vendedor</th>
+            <th>Cidade</th>
+            <th>Valor</th>
+            <th>Bônus</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const PRODUTOS = ['Impressora','Mouse','Mesa','Headset','Monitor','Teclado','Cadeira','SSD','Notebook','Webcam'];
+const VENDEDORES = ['Ana','Bruno','Carlos','Daniela','Eduardo','Fernanda','Gustavo'];
+const CIDADES = ['Curitiba','Rio de Janeiro','Campinas','São Paulo','Salvador','Belo Horizonte','Suzano','Goiânia','Recife','Manaus'];
+const TAXA_BONUS = 0.30; // 30% sobre vendas Antecipadas
+const STORAGE_KEY = 'vendas_comerciais_v1';
+
+/* ============ UTILITÁRIOS ============ */
+const fmtBRL = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const getVendas = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+const setVendas = arr => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+
+function calcularBonus(valor, status){
+  return status === 'Antecipado' ? valor * TAXA_BONUS : 0;
+}
+
+/* ============ PREENCHE SELECTS ============ */
+function preencherSelects(){
+  const p = document.getElementById('produto');
+  const v = document.getElementById('vendedor');
+  const c = document.getElementById('cidade');
+  PRODUTOS.forEach(x => p.innerHTML += `<option value="${x}">${x}</option>`);
+  VENDEDORES.forEach(x => v.innerHTML += `<option value="${x}">${x}</option>`);
+  CIDADES.forEach(x => c.innerHTML += `<option value="${x}">${x}</option>`);
+}
+
+/* ============ FORMULÁRIO ============ */
+document.getElementById('formVenda').addEventListener('submit', e => {
+  e.preventDefault();
+  const venda = {
+    id: Date.now() + Math.random().toString(36).slice(2,7),
+    data: new Date().toISOString(),
+    produto: document.getElementById('produto').value,
+    vendedor: document.getElementById('vendedor').value,
+    cidade: document.getElementById('cidade').value,
+    valor: parseFloat(document.getElementById('valor').value),
+    status: document.getElementById('status').value
+  };
+  const vendas = getVendas();
+  vendas.push(venda);
+  setVendas(vendas);
+  e.target.reset();
+  renderizar();
+});
+
+function excluir(id){
+  if(!confirm('Deseja realmente excluir este registro?')) return;
+  setVendas(getVendas().filter(v => v.id !== id));
+  renderizar();
+}
+
+function limparTudo(){
+  if(!confirm('Isso apagará TODOS os registros. Continuar?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderizar();
+}
+
+/* ============ DADOS DE EXEMPLO ============ */
+function carregarDadosExemplo(){
+  if(getVendas().length && !confirm('Já existem registros. Deseja adicionar dados de exemplo junto?')) return;
+  // Gera vendas que aproximam os totais: ~R$ 488.781,44 em vendas e ~R$ 146.634,43 em bônus
+  // Bônus = 30% das vendas antecipadas => vendas antecipadas ≈ 488.781,44
+  const vendas = getVendas();
+  const base = [
+    // Curitiba (líder) - muitas vendas antecipadas
+    {produto:'Notebook',vendedor:'Ana',cidade:'Curitiba',valor:18500,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Bruno',cidade:'Curitiba',valor:14200,status:'Antecipado'},
+    {produto:'Impressora',vendedor:'Carlos',cidade:'Curitiba',valor:12800,status:'Antecipado'},
+    {produto:'Cadeira',vendedor:'Daniela',cidade:'Curitiba',valor:9500,status:'Antecipado'},
+    {produto:'SSD',vendedor:'Eduardo',cidade:'Curitiba',valor:7800,status:'Antecipado'},
+    {produto:'Headset',vendedor:'Fernanda',cidade:'Curitiba',valor:5200,status:'Antecipado'},
+    {produto:'Mesa',vendedor:'Gustavo',cidade:'Curitiba',valor:8900,status:'Antecipado'},
+    {produto:'Teclado',vendedor:'Ana',cidade:'Curitiba',valor:3200,status:'No Prazo'},
+    {produto:'Webcam',vendedor:'Bruno',cidade:'Curitiba',valor:2100,status:'Atrasado'},
+    // Rio de Janeiro
+    {produto:'Notebook',vendedor:'Carlos',cidade:'Rio de Janeiro',valor:16700,status:'Antecipado'},
+    {produto:'Impressora',vendedor:'Daniela',cidade:'Rio de Janeiro',valor:11300,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Eduardo',cidade:'Rio de Janeiro',valor:9800,status:'Antecipado'},
+    {produto:'Mouse',vendedor:'Fernanda',cidade:'Rio de Janeiro',valor:4500,status:'Antecipado'},
+    {produto:'Cadeira',vendedor:'Gustavo',cidade:'Rio de Janeiro',valor:7200,status:'No Prazo'},
+    {produto:'SSD',vendedor:'Ana',cidade:'Rio de Janeiro',valor:5600,status:'Atrasado'},
+    // Campinas
+    {produto:'Notebook',vendedor:'Bruno',cidade:'Campinas',valor:15400,status:'Antecipado'},
+    {produto:'Mesa',vendedor:'Carlos',cidade:'Campinas',valor:8700,status:'Antecipado'},
+    {produto:'Headset',vendedor:'Daniela',cidade:'Campinas',valor:6300,status:'Antecipado'},
+    {produto:'Teclado',vendedor:'Eduardo',cidade:'Campinas',valor:3900,status:'Antecipado'},
+    {produto:'Webcam',vendedor:'Fernanda',cidade:'Campinas',valor:2800,status:'No Prazo'},
+    // São Paulo
+    {produto:'Notebook',vendedor:'Gustavo',cidade:'São Paulo',valor:19200,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Ana',cidade:'São Paulo',valor:12500,status:'Antecipado'},
+    {produto:'Impressora',vendedor:'Bruno',cidade:'São Paulo',valor:8400,status:'Antecipado'},
+    {produto:'Cadeira',vendedor:'Carlos',cidade:'São Paulo',valor:6900,status:'No Prazo'},
+    {produto:'SSD',vendedor:'Daniela',cidade:'São Paulo',valor:4200,status:'Atrasado'},
+    // Salvador
+    {produto:'Notebook',vendedor:'Eduardo',cidade:'Salvador',valor:13800,status:'Antecipado'},
+    {produto:'Headset',vendedor:'Fernanda',cidade:'Salvador',valor:5100,status:'Antecipado'},
+    {produto:'Mouse',vendedor:'Gustavo',cidade:'Salvador',valor:3400,status:'No Prazo'},
+    // Belo Horizonte
+    {produto:'Impressora',vendedor:'Ana',cidade:'Belo Horizonte',valor:10200,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Bruno',cidade:'Belo Horizonte',valor:8900,status:'Antecipado'},
+    {produto:'Mesa',vendedor:'Carlos',cidade:'Belo Horizonte',valor:6700,status:'Atrasado'},
+    // Suzano
+    {produto:'Notebook',vendedor:'Daniela',cidade:'Suzano',valor:11500,status:'Antecipado'},
+    {produto:'Teclado',vendedor:'Eduardo',cidade:'Suzano',valor:2900,status:'No Prazo'},
+    // Goiânia
+    {produto:'Cadeira',vendedor:'Fernanda',cidade:'Goiânia',valor:7400,status:'Antecipado'},
+    {produto:'SSD',vendedor:'Gustavo',cidade:'Goiânia',valor:4800,status:'Antecipado'},
+    // Recife
+    {produto:'Notebook',vendedor:'Ana',cidade:'Recife',valor:14600,status:'Antecipado'},
+    {produto:'Webcam',vendedor:'Bruno',cidade:'Recife',valor:2300,status:'Atrasado'},
+    // Manaus
+    {produto:'Monitor',vendedor:'Carlos',cidade:'Manaus',valor:9100,status:'Antecipado'},
+    {produto:'Headset',vendedor:'Daniela',cidade:'Manaus',valor:3700,status:'No Prazo'},
+    // Alguns extras para arredondar
+    {produto:'Impressora',vendedor:'Eduardo',cidade:'Curitiba',valor:15600,status:'Antecipado'},
+    {produto:'Notebook',vendedor:'Fernanda',cidade:'Rio de Janeiro',valor:17800,status:'Antecipado'},
+    {produto:'Mesa',vendedor:'Gustavo',cidade:'Campinas',valor:9400,status:'Antecipado'},
+    {produto:'SSD',vendedor:'Ana',cidade:'São Paulo',valor:6200,status:'Antecipado'},
+    {produto:'Mouse',vendedor:'Bruno',cidade:'Salvador',valor:2700,status:'Antecipado'},
+    {produto:'Cadeira',vendedor:'Carlos',cidade:'Belo Horizonte',valor:5800,status:'Antecipado'},
+    {produto:'Teclado',vendedor:'Daniela',cidade:'Suzano',valor:3100,status:'Antecipado'},
+    {produto:'Webcam',vendedor:'Eduardo',cidade:'Goiânia',valor:2400,status:'Antecipado'},
+    {produto:'Notebook',vendedor:'Fernanda',cidade:'Recife',valor:12900,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Gustavo',cidade:'Manaus',valor:7600,status:'Antecipado'},
+    {produto:'Impressora',vendedor:'Ana',cidade:'Curitiba',valor:10800,status:'Antecipado'},
+    {produto:'Headset',vendedor:'Bruno',cidade:'Rio de Janeiro',valor:4300,status:'Antecipado'},
+    {produto:'Mesa',vendedor:'Carlos',cidade:'Campinas',valor:7100,status:'Antecipado'},
+    {produto:'SSD',vendedor:'Daniela',cidade:'São Paulo',valor:5400,status:'Antecipado'},
+    {produto:'Mouse',vendedor:'Eduardo',cidade:'Salvador',valor:2600,status:'Antecipado'},
+    {produto:'Cadeira',vendedor:'Fernanda',cidade:'Belo Horizonte',valor:6100,status:'Antecipado'},
+    {produto:'Teclado',vendedor:'Gustavo',cidade:'Suzano',valor:2800,status:'Antecipado'},
+    {produto:'Webcam',vendedor:'Ana',cidade:'Goiânia',valor:2200,status:'Antecipado'},
+    {produto:'Notebook',vendedor:'Bruno',cidade:'Recife',valor:13400,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Carlos',cidade:'Manaus',valor:8200,status:'Antecipado'},
+    {produto:'Impressora',vendedor:'Daniela',cidade:'Curitiba',valor:11700,status:'Antecipado'},
+    {produto:'Headset',vendedor:'Eduardo',cidade:'Rio de Janeiro',valor:4800,status:'Antecipado'},
+    {produto:'Mesa',vendedor:'Fernanda',cidade:'Campinas',valor:8300,status:'Antecipado'},
+    {produto:'SSD',vendedor:'Gustavo',cidade:'São Paulo',valor:5900,status:'Antecipado'},
+    {produto:'Mouse',vendedor:'Ana',cidade:'Salvador',valor:3100,status:'Antecipado'},
+    {produto:'Cadeira',vendedor:'Bruno',cidade:'Belo Horizonte',valor:6500,status:'Antecipado'},
+    {produto:'Teclado',vendedor:'Carlos',cidade:'Suzano',valor:2900,status:'Antecipado'},
+    {produto:'Webcam',vendedor:'Daniela',cidade:'Goiânia',valor:2500,status:'Antecipado'},
+    {produto:'Notebook',vendedor:'Eduardo',cidade:'Recife',valor:14100,status:'Antecipado'},
+    {produto:'Monitor',vendedor:'Fernanda',cidade:'Manaus',valor:8800,status:'Antecipado'},
+  ];
+
+  base.forEach(b => {
+    vendas.push({
+      id: Date.now() + Math.random().toString(36).slice(2,7),
+      data: new Date(Date.now() - Math.random()*30*86400000).toISOString(),
+      ...b
+    });
+  });
+  setVendas(vendas);
+  renderizar();
+}
+
+/* ============ RENDERIZAÇÃO ============ */
+let chartCidade, chartProduto, chartBonus, chartVendedor;
+
+function renderizar(){
+  const vendas = getVendas();
+
+  // Totais
+  const totVendas = vendas.reduce((s,v)=>s+v.valor,0);
+  const totBonus = vendas.reduce((s,v)=>s+calcularBonus(v.valor,v.status),0);
+  document.getElementById('totVendas').textContent = fmtBRL(totVendas);
+  document.getElementById('totBonus').textContent = fmtBRL(totBonus);
+  document.getElementById('totReg').textContent = vendas.length;
+  document.getElementById('ticketMedio').textContent = fmtBRL(vendas.length?totVendas/vendas.length:0);
+
+  // Agrupamentos
+  const porCidade = {};
+  const porProduto = {};
+  const porVendedor = {};
+  const bonusPorStatus = {'Antecipado':0,'No Prazo':0,'Atrasado':0};
+
+  vendas.forEach(v=>{
+    porCidade[v.cidade] = (porCidade[v.cidade]||0) + v.valor;
+    porProduto[v.produto] = (porProduto[v.produto]||0) + v.valor;
+    porVendedor[v.vendedor] = (porVendedor[v.vendedor]||0) + v.valor;
+    bonusPorStatus[v.status] = (bonusPorStatus[v.status]||0) + calcularBonus(v.valor,v.status);
+  });
+
+  renderGraficos(porCidade, porProduto, bonusPorStatus, porVendedor);
+  renderTabela(vendas);
+}
+
+function renderGraficos(porCidade, porProduto, bonusPorStatus, porVendedor){
+  const cores = ['#0b2545','#134074','#1e6091','#4a90c2','#6ba3d0','#8fb8dc','#b3cde7','#d6e8f7','#27ae60','#e67e22'];
+
+  // Cidade
+  if(chartCidade) chartCidade.destroy();
+  chartCidade = new Chart(document.getElementById('chartCidade'),{
+    type:'bar',
+    data:{
+      labels:Object.keys(porCidade),
+      datasets:[{
+        label:'Valor (R$)',
+        data:Object.values(porCidade),
+        backgroundColor:cores,
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}
+    }
+  });
+
+  // Produto
+  if(chartProduto) chartProduto.destroy();
+  chartProduto = new Chart(document.getElementById('chartProduto'),{
+    type:'doughnut',
+    data:{
+      labels:Object.keys(porProduto),
+      datasets:[{
+        data:Object.values(porProduto),
+        backgroundColor:cores,
+        borderWidth:2,borderColor:'#fff'
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}}
+    }
+  });
+
+  // Bônus por Status
+  if(chartBonus) chartBonus.destroy();
+  chartBonus = new Chart(document.getElementById('chartBonus'),{
+    type:'pie',
+    data:{
+      labels:Object.keys(bonusPorStatus),
+      datasets:[{
+        data:Object.values(bonusPorStatus),
+        backgroundColor:['#2ecc71','#f1c40f','#e74c3c'],
+        borderWidth:2,borderColor:'#fff'
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom'},
+        tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmtBRL(ctx.raw)}}
+      }
+    }
+  });
+
+  // Vendedor
+  if(chartVendedor) chartVendedor.destroy();
+  chartVendedor = new Chart(document.getElementById('chartVendedor'),{
+    type:'bar',
+    data:{
+      labels:Object.keys(porVendedor),
+      datasets:[{
+        label:'Vendas (R$)',
+        data:Object.values(porVendedor),
+        backgroundColor:'#1e6091',
+        borderRadius:6
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}
+    }
+  });
+}
+
+function renderTabela(vendas){
+  const tbody = document.getElementById('tabelaBody');
+  if(!vendas.length){
+    tbody.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum registro cadastrado. Cadastre uma venda ou carregue os dados de exemplo.</td></tr>';
+    return;
+  }
+  const ordenadas = [...vendas].sort((a,b)=>new Date(b.data)-new Date(a.data));
+  tbody.innerHTML = ordenadas.map(v=>`
+    <tr>
+      <td>${new Date(v.data).toLocaleDateString('pt-BR')}</td>
+      <td>${v.produto}</td>
+      <td>${v.vendedor}</td>
+      <td>${v.cidade}</td>
+      <td>${fmtBRL(v.valor)}</td>
+      <td><strong style="color:${calcularBonus(v.valor,v.status)>0?'#27ae60':'#888'}">${fmtBRL(calcularBonus(v.valor,v.status))}</strong></td>
+      <td><span class="status ${v.status.replace(' ','')}">${v.status}</span></td>
+      <td><button class="btn-del" onclick="excluir('${v.id}')">Excluir</button></td>
+    </tr>
+  `).join('');
+}
+
+/* ============ INICIALIZAÇÃO ============ */
+document.getElementById('dataAtual').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+preencherSelects();
+renderizar();
+
+// Se não houver dados, carrega exemplo automaticamente
+if(!getVendas().length){
+  carregarDadosExemplo();
+}
+</script>
+</body>
+</html>
